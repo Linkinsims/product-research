@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA Product Research System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --bg4: #22222f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --text3: #5a5a72;
+    --accent: #6c63ff;
+    --accent2: #9c94ff;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --teal: #14b8a6;
+    --teal-bg: rgba(20,184,166,0.1);
+    --gold: #f59e0b;
+    --r: 8px;
+    --r2: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a1128 50%, #0d1a0d 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+  }
+  .logo-text { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .header-stats {
+    display: flex;
+    gap: 24px;
+  }
+  .hstat { text-align: center; }
+  .hstat-num { font-size: 18px; font-weight: 700; color: var(--accent2); }
+  .hstat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 18px;
+    border-radius: var(--r);
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab:hover { background: var(--bg3); color: var(--text2); }
+  .tab.active {
+    background: var(--accent);
+    color: white;
+  }
+  .tab .tab-num {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1400px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .section-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+  /* PIPELINE OVERVIEW */
+  .pipeline {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+  }
+  .pipe-step {
+    flex: 1;
+    padding: 14px 16px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pipe-step:last-child { border-right: none; }
+  .pipe-step:hover { background: var(--bg3); }
+  .pipe-step.active-pipe { background: var(--bg3); }
+  .pipe-step.active-pipe::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .pipe-num { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .pipe-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .pipe-status {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .pipe-status.run { background: var(--green-bg); color: var(--green); }
+  .pipe-status.idle { background: var(--bg4); color: var(--text3); }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+  /* METRIC CARD */
+  .metric-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 16px 20px;
+  }
+  .metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .metric-value { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+  .metric-change { font-size: 12px; margin-top: 4px; }
+  .metric-change.up { color: var(--green); }
+  .metric-change.down { color: var(--red); }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge.amber { background: var(--amber-bg); color: var(--amber); }
+  .badge.red { background: var(--red-bg); color: var(--red); }
+  .badge.blue { background: var(--blue-bg); color: var(--blue); }
+  .badge.teal { background: var(--teal-bg); color: var(--teal); }
+  .badge.accent { background: rgba(108,99,255,0.15); color: var(--accent2); }
+
+  /* PRODUCT CARD */
+  .product-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .product-card:hover { border-color: var(--border2); }
+  .product-card.winner { border-color: rgba(108,99,255,0.3); }
+  .product-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .product-rank {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    background: var(--bg4);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .product-rank.gold { background: rgba(245,158,11,0.2); color: var(--gold); }
+  .product-rank.silver { background: rgba(148,163,184,0.15); color: #94a3b8; }
+  .product-rank.bronze { background: rgba(180,83,9,0.15); color: #b45309; }
+  .product-name { font-size: 15px; font-weight: 700; flex: 1; }
+  .product-score-circle {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid;
+  }
+  .score-high { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .score-mid { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+  .score-low { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .product-body { padding: 16px 18px; }
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .product-stat { }
+  .pstat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+  .pstat-value { font-size: 15px; font-weight: 700; }
+  .pstat-value.profit { color: var(--green); }
+  .product-bars { margin-bottom: 14px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 11px; color: var(--text2); width: 90px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s; }
+  .bar-val { font-size: 11px; color: var(--text2); width: 28px; text-align: right; }
+  .product-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .product-reason {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 var(--r) var(--r) 0;
+    line-height: 1.5;
+  }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table tr:hover td { background: var(--bg3); }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* TREND BADGE */
+  .trend-early { background: rgba(34,197,94,0.12); color: #4ade80; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 5px; }
+  .trend-rising { background: rgba(245,158,11,0.12); color: #fbbf24; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 5px; }
+  .trend-sat { background: rgba(239,68,68,0.12); color: #f87171; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 5px; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  /* SOURCE CHIP */
+  .source-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 5px;
+    background: var(--bg4); color: var(--text2);
+  }
+  .source-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot-tiktok { background: #ff006e; }
+  .dot-amazon { background: #ff9900; }
+  .dot-google { background: #4285f4; }
+  .dot-fb { background: #1877f2; }
+  .dot-temu { background: #fb6514; }
+  .dot-shein { background: #000; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 12px;
+    color: #a8d8b9;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .code-comment { color: var(--text3); }
+  .code-key { color: #79c7e3; }
+  .code-val { color: #f0a0a0; }
+  .code-fn { color: var(--accent2); }
+  .code-str { color: #b5e48c; }
+
+  /* SCORE BAR STACK */
+  .score-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .score-name { font-size: 12px; color: var(--text2); width: 130px; flex-shrink: 0; }
+  .score-track { flex: 1; height: 8px; background: var(--bg4); border-radius: 4px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 4px; }
+  .score-num { font-size: 12px; font-weight: 600; width: 32px; text-align: right; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .check-icon { font-size: 15px; flex-shrink: 0; }
+  .check-icon.pass { color: var(--green); }
+  .check-icon.fail { color: var(--red); }
+  .check-icon.warn { color: var(--amber); }
+
+  /* ARCHITECTURE CARD */
+  .arch-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    position: relative;
+  }
+  .arch-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .arch-sub { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .arch-arrow {
+    text-align: center;
+    font-size: 20px;
+    color: var(--text3);
+    padding: 4px 0;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-btn {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--bg2);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent2); background: rgba(108,99,255,0.1); }
+  .filter-label { font-size: 12px; color: var(--text3); margin-right: 4px; }
+
+  /* RUN BUTTON */
+  .run-btn {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--accent), #9c63ff);
+    color: white;
+    border: none;
+    border-radius: var(--r);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .run-btn:hover { opacity: 0.9; }
+  .run-btn:active { opacity: 0.8; }
+
+  /* LOADING */
+  .loading-bar {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 1px;
+    animation: loadpulse 1.5s ease-in-out infinite;
+  }
+  @keyframes loadpulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* TOOLTIP-STYLE */
+  .info-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--text); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main { padding: 16px; }
+    .header { padding: 16px; }
+    .tabs { padding: 12px 16px; }
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+    .product-grid { grid-template-columns: 1fr 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipe-step { border-right: none; border-bottom: 1px solid var(--border); }
+    .header-stats { display: none; }
+  }
+
+  /* CHART CONTAINERS */
+  .chart-wrap { position: relative; width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-icon">AI</div>
+    <div>
+      <div class="logo-text">SA Product Intel</div>
+      <div class="logo-sub">South Africa Dropshipping Research System v1.0</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-num" id="hstat1">247</div><div class="hstat-label">Products Scanned</div></div>
+    <div class="hstat"><div class="hstat-num" id="hstat2">18</div><div class="hstat-label">Winners Found</div></div>
+    <div class="hstat"><div class="hstat-num" id="hstat3">R412</div><div class="hstat-label">Avg Profit</div></div>
+    <div class="hstat"><div class="hstat-num" id="hstat4">Live</div><div class="hstat-label">System Status</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('overview')">System Overview</button>
+  <button class="tab" onclick="showPanel('collection')">① Data Collection</button>
+  <button class="tab" onclick="showPanel('trends')">② Trend Detection</button>
+  <button class="tab" onclick="showPanel('scoring')">③ Product Scoring</button>
+  <button class="tab" onclick="showPanel('competition')">④ Competition</button>
+  <button class="tab" onclick="showPanel('profit')">⑤ Profitability</button>
+  <button class="tab" onclick="showPanel('results')">⑥ Final Results <span class="tab-num">18</span></button>
+  <button class="tab" onclick="showPanel('technical')">Tech Architecture</button>
+</div>
+
+<div class="main">
+
+  <!-- ===== OVERVIEW PANEL ===== -->
+  <div class="panel active" id="panel-overview">
+    <div class="section-header">
+      <div>
+        <div class="section-title">AI Product Research Pipeline</div>
+        <div class="section-sub">Multi-stage system targeting South African market — minimum R300 profit per unit</div>
+      </div>
+      <button class="run-btn" onclick="simulatePipeline()">▶ Run Full Pipeline</button>
+    </div>
+
+    <div id="pipeline-status" style="margin-bottom:20px;display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span id="pipeline-msg" style="font-size:13px;color:var(--text2);">Initializing...</span>
+        <span id="pipeline-pct" style="font-size:13px;font-weight:600;color:var(--accent2);">0%</span>
+      </div>
+      <div class="loading-bar" id="pbar" style="height:4px;width:0%;transition:width 0.4s;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:2px;"></div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step active-pipe" onclick="showPanel('collection')">
+        <div class="pipe-num">Module 1</div>
+        <div class="pipe-name">Data Collection</div>
+        <div class="pipe-status run" id="ps1">Active</div>
+      </div>
+      <div class="pipe-step" onclick="showPanel('trends')">
+        <div class="pipe-num">Module 2</div>
+        <div class="pipe-name">Trend Detection</div>
+        <div class="pipe-status run" id="ps2">Active</div>
+      </div>
+      <div class="pipe-step" onclick="showPanel('scoring')">
+        <div class="pipe-num">Module 3</div>
+        <div class="pipe-name">Product Scoring</div>
+        <div class="pipe-status run" id="ps3">Active</div>
+      </div>
+      <div class="pipe-step" onclick="showPanel('competition')">
+        <div class="pipe-num">Module 4</div>
+        <div class="pipe-name">Competition Analysis</div>
+        <div class="pipe-status run" id="ps4">Active</div>
+      </div>
+      <div class="pipe-step" onclick="showPanel('profit')">
+        <div class="pipe-num">Module 5</div>
+        <div class="pipe-name">Profitability</div>
+        <div class="pipe-status run" id="ps5">Active</div>
+      </div>
+      <div class="pipe-step" onclick="showPanel('results')">
+        <div class="pipe-num">Module 6</div>
+        <div class="pipe-name">Final Decision</div>
+        <div class="pipe-status run" id="ps6">Active</div>
+      </div>
+    </div>
+
+    <div class="grid4" style="margin-bottom:24px;">
+      <div class="metric-card">
+        <div class="metric-label">Products Ingested</div>
+        <div class="metric-value" style="color:var(--accent2);">247</div>
+        <div class="metric-change up">↑ 6 sources active</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Trending Products</div>
+        <div class="metric-value" style="color:var(--amber);">63</div>
+        <div class="metric-change up">↑ Early + Rising</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Passed Filters</div>
+        <div class="metric-value" style="color:var(--teal);">18</div>
+        <div class="metric-change up">↑ All criteria met</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avg Profit/Unit</div>
+        <div class="metric-value" style="color:var(--green);">R412</div>
+        <div class="metric-change up">↑ Above R300 target</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Pipeline Logic</div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="arch-block" style="border-left:3px solid var(--accent);">
+            <div class="arch-title">① Data Collection Engine</div>
+            <div class="arch-sub">Scrapes TikTok hashtags, Facebook Ads Library, Amazon Movers & Shakers, AliExpress, Temu, SHEIN, Google Trends, and Takealot. Outputs structured product records.</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block" style="border-left:3px solid var(--teal);">
+            <div class="arch-title">② Trend Detection Engine</div>
+            <div class="arch-sub">Detects velocity — not vanity metrics. Flags Early / Rising / Saturated per product. Cross-platform signal scoring eliminates flukes.</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block" style="border-left:3px solid var(--green);">
+            <div class="arch-title">③ Product Scoring Engine</div>
+            <div class="arch-sub">Weighted score: Demand (30%), Competition (25%), Profit (25%), Novelty (10%), Problem-Solving (10%) = Final Score /100.</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block" style="border-left:3px solid var(--amber);">
+            <div class="arch-title">④ Competition Analysis</div>
+            <div class="arch-sub">Checks Takealot, local stores. Counts SA sellers. Flags Low / Medium / High competition. Filters out saturated products.</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block" style="border-left:3px solid var(--blue);">
+            <div class="arch-title">⑤ Profitability Calculator</div>
+            <div class="arch-sub">Supplier cost (Temu/SHEIN) + shipping R80–R150 + SA customs + markup = minimum R300 profit gate. Products below are removed.</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block" style="border-left:3px solid var(--gold);">
+            <div class="arch-title">⑥ Final Decision Engine</div>
+            <div class="arch-sub">Only products passing ALL gates are ranked. Output: product card with full detail, score, profit, competition, supplier source.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-title">Data Sources Active</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#ff006e;"></div><span style="font-size:13px;">TikTok Trends</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">89 products</span><span class="badge green">Live</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#ff9900;"></div><span style="font-size:13px;">Amazon Movers & Shakers</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">47 products</span><span class="badge green">Live</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#1877f2;"></div><span style="font-size:13px;">Facebook Ads Library</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">38 products</span><span class="badge green">Live</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#4285f4;"></div><span style="font-size:13px;">Google Trends</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">32 products</span><span class="badge green">Live</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#fb6514;"></div><span style="font-size:13px;">Temu Trending</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">28 products</span><span class="badge green">Live</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:8px;height:8px;border-radius:50%;background:#e91e63;"></div><span style="font-size:13px;">SHEIN Hot Now</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text3);">13 products</span><span class="badge amber">Limited</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Filter Gates Summary</div>
+          <div class="checklist">
+            <div class="check-item"><span class="check-icon pass">✓</span>Trend: Early or Rising stage only</div>
+            <div class="check-item"><span class="check-icon pass">✓</span>Competition: Low or Medium in SA market</div>
+            <div class="check-item"><span class="check-icon pass">✓</span>Profit: Minimum R300 per unit after all costs</div>
+            <div class="check-item"><span class="check-icon pass">✓</span>Not already saturated on Takealot</div>
+            <div class="check-item"><span class="check-icon pass">✓</span>Visual appeal suitable for social ads</div>
+            <div class="check-item"><span class="check-icon pass">✓</span>Supplier available (Temu/SHEIN/CJdrop)</div>
+            <div class="check-item"><span class="check-icon fail">✗</span>Blocked: Dangerous / restricted items</div>
+            <div class="check-item"><span class="check-icon fail">✗</span>Blocked: Generic / oversaturated globally</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DATA COLLECTION PANEL ===== -->
+  <div class="panel" id="panel-collection">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 1 — Data Collection Engine</div>
+        <div class="section-sub">Multi-source ingestion pipeline extracting product signals from 6 platforms</div>
+      </div>
+      <span class="badge green">247 Records Collected</span>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">Collection Method Per Source</div>
+        <table class="data-table">
+          <thead><tr><th>Source</th><th>Method</th><th>Data Points</th><th>Frequency</th></tr></thead>
+          <tbody>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-tiktok"></div>TikTok</div></td><td><span class="badge blue">API + Scrape</span></td><td>Views, shares, comments, hashtags</td><td>Every 4h</td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-fb"></div>Facebook Ads</div></td><td><span class="badge blue">Ads Library API</span></td><td>Ad spend, duration, repeat ads</td><td>Daily</td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-amazon"></div>Amazon</div></td><td><span class="badge accent">RSS + Scrape</span></td><td>Rank, sales velocity, reviews</td><td>Every 6h</td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-google"></div>Google Trends</div></td><td><span class="badge blue">Trends API</span></td><td>Search volume, geo interest</td><td>Daily</td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-temu"></div>Temu</div></td><td><span class="badge amber">Browser Scrape</span></td><td>Price, sales count, category rank</td><td>Every 12h</td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:6px;"><div class="source-dot dot-shein"></div>SHEIN</div></td><td><span class="badge amber">Browser Scrape</span></td><td>Price, reviews, trending tags</td><td>Daily</td></tr>
+            <tr><td>Takealot (SA)</td><td><span class="badge accent">Scrape</span></td><td>SA sellers, price range, reviews</td><td>Every 8h</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Normalized Product Record Schema</div>
+        <div class="code-block">
+<span class="code-comment">// Standardized record — every source maps to this</span>
+{
+  <span class="code-key">"id"</span>: <span class="code-str">"prod_tiktok_2847"</span>,
+  <span class="code-key">"name"</span>: <span class="code-str">"Magnetic Phone Mount"</span>,
+  <span class="code-key">"category"</span>: <span class="code-str">"car_accessories"</span>,
+  <span class="code-key">"sources"</span>: [<span class="code-str">"tiktok"</span>, <span class="code-str">"amazon"</span>, <span class="code-str">"temu"</span>],
+  <span class="code-key">"source_count"</span>: <span class="code-val">3</span>,
+  <span class="code-key">"engagement"</span>: {
+    <span class="code-key">"tiktok_views"</span>: <span class="code-val">2840000</span>,
+    <span class="code-key">"tiktok_growth_7d"</span>: <span class="code-val">0.82</span>,
+    <span class="code-key">"fb_ads_running"</span>: <span class="code-val">14</span>,
+    <span class="code-key">"amazon_rank_change"</span>: <span class="code-val">-342</span>
+  },
+  <span class="code-key">"pricing"</span>: {
+    <span class="code-key">"temu_cost_zar"</span>: <span class="code-val">85</span>,
+    <span class="code-key">"takealot_price"</span>: <span class="code-val">null</span>,
+    <span class="code-key">"amazon_price_usd"</span>: <span class="code-val">18.99</span>
+  },
+  <span class="code-key">"first_seen"</span>: <span class="code-str">"2025-03-08"</span>,
+  <span class="code-key">"last_updated"</span>: <span class="code-str">"2025-03-22"</span>,
+  <span class="code-key">"trend_stage"</span>: <span class="code-str">"early"</span>
+}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Cross-Platform Signal Detection — Why Multiple Sources Matter</div>
+      <div class="info-box" style="margin-bottom:14px;">
+        <strong>Core logic:</strong> A product appearing on 1 platform could be noise. A product appearing on 3+ platforms simultaneously is a genuine emerging trend. Each additional source detection multiplies the confidence score.
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="signalChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Python Implementation — Data Collector</div>
+      <div class="code-block">
+<span class="code-comment"># collector/tiktok_scraper.py — Collect TikTok trending products</span>
+<span class="code-key">import</span> httpx, json
+<span class="code-key">from</span> datetime <span class="code-key">import</span> datetime
+
+<span class="code-fn">HASHTAGS</span> = [<span class="code-str">"#tiktokmademebuyit"</span>, <span class="code-str">"#amazonfinds"</span>, <span class="code-str">"#gadgets"</span>, <span class="code-str">"#carlife"</span>, <span class="code-str">"#homeessentials"</span>]
+
+<span class="code-key">async def</span> <span class="code-fn">fetch_trending_hashtag</span>(tag: str, hours_back: int = 48):
+    <span class="code-comment"># Uses unofficial TikTok Research API or apify.com actor</span>
+    url = <span class="code-str">f"https://api.apify.com/v2/acts/clockworks~tiktok-hashtag-scraper/runs"</span>
+    payload = {
+        <span class="code-str">"hashtags"</span>: [tag.strip(<span class="code-str">"#"</span>)],
+        <span class="code-str">"resultsPerPage"</span>: <span class="code-val">50</span>,
+        <span class="code-str">"maxItems"</span>: <span class="code-val">200</span>
+    }
+    <span class="code-comment"># Returns: video metadata, views, shares, product mentions</span>
+    <span class="code-key">return</span> extract_product_signals(response)
+
+<span class="code-key">async def</span> <span class="code-fn">extract_product_signals</span>(videos):
+    products = []
+    <span class="code-key">for</span> v <span class="code-key">in</span> videos:
+        <span class="code-comment"># NLP extraction: product name from caption + comments</span>
+        detected = nlp_extract_product(v[<span class="code-str">"caption"</span>], v[<span class="code-str">"comments"</span>])
+        <span class="code-key">if</span> detected:
+            products.append({
+                <span class="code-str">"name"</span>: detected,
+                <span class="code-str">"views"</span>: v[<span class="code-str">"playCount"</span>],
+                <span class="code-str">"growth_7d"</span>: calculate_velocity(v[<span class="code-str">"id"</span>]),
+                <span class="code-str">"source"</span>: <span class="code-str">"tiktok"</span>,
+                <span class="code-str">"collected_at"</span>: datetime.utcnow().isoformat()
+            })
+    <span class="code-key">return</span> products
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TREND DETECTION PANEL ===== -->
+  <div class="panel" id="panel-trends">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 2 — Trend Detection Engine</div>
+        <div class="section-sub">Analyzes velocity, not vanity metrics. Growth rate over time matters more than total views.</div>
+      </div>
+      <span class="badge teal">63 Trending Detected</span>
+    </div>
+
+    <div class="info-box" style="margin-bottom:20px;">
+      <strong>Velocity Formula:</strong> trend_score = (weekly_growth_rate × 0.5) + (platform_spread × 0.3) + (engagement_rate × 0.2) — A product with 50K views growing 300% week-over-week beats a product with 5M views growing 2%.
+    </div>
+
+    <div class="grid3" style="margin-bottom:24px;">
+      <div class="metric-card">
+        <div class="metric-label">Early Trend</div>
+        <div class="metric-value" style="color:var(--green);">24</div>
+        <div class="metric-change up">Best opportunity window</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Rising Trend</div>
+        <div class="metric-value" style="color:var(--amber);">39</div>
+        <div class="metric-change up">Still viable, move fast</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Saturated — Filtered Out</div>
+        <div class="metric-value" style="color:var(--red);">184</div>
+        <div class="metric-change down">Removed from pipeline</div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">Trend Stage Classification Logic</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.2);border-radius:var(--r);padding:14px;">
+            <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:6px;">EARLY TREND</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">
+              • Weekly view growth ≥ 150%<br>
+              • Detected on 1–2 platforms only<br>
+              • Less than 3 SA sellers on Takealot<br>
+              • First appearance within 14 days<br>
+              • <strong style="color:var(--green);">Best entry point — act within 2 weeks</strong>
+            </div>
+          </div>
+          <div style="background:var(--amber-bg);border:1px solid rgba(245,158,11,0.2);border-radius:var(--r);padding:14px;">
+            <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px;">RISING TREND</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">
+              • Weekly view growth 50–150%<br>
+              • Detected on 2–4 platforms<br>
+              • 3–10 SA sellers<br>
+              • Trending 2–8 weeks<br>
+              • <strong style="color:var(--amber);">Still viable — competitive but profitable</strong>
+            </div>
+          </div>
+          <div style="background:var(--red-bg);border:1px solid rgba(239,68,68,0.2);border-radius:var(--r);padding:14px;">
+            <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px;">SATURATED — REJECTED</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">
+              • Growth rate flat or declining<br>
+              • 10+ SA sellers already active<br>
+              • Heavily advertised on Facebook SA<br>
+              • Appeared in Takealot top 100<br>
+              • <strong style="color:var(--red);">Removed from pipeline immediately</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Trend Velocity Chart — Sample Products</div>
+        <div class="chart-wrap" style="height:320px;">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Python Implementation — Velocity Calculator</div>
+      <div class="code-block">
+<span class="code-comment"># engines/trend_detector.py</span>
+<span class="code-key">from</span> dataclasses <span class="code-key">import</span> dataclass
+<span class="code-key">from</span> typing <span class="code-key">import</span> Literal
+
+<span class="code-key">TrendStage</span> = Literal[<span class="code-str">"early"</span>, <span class="code-str">"rising"</span>, <span class="code-str">"saturated"</span>]
+
+<span class="code-key">def</span> <span class="code-fn">classify_trend</span>(product: dict) -> TrendStage:
+    velocity = <span class="code-fn">calculate_velocity</span>(product)
+    sa_sellers = product[<span class="code-str">"takealot_seller_count"</span>]
+    platform_count = len(product[<span class="code-str">"sources"</span>])
+    days_old = (now - product[<span class="code-str">"first_seen"</span>]).days
+
+    <span class="code-comment"># Saturated check — FIRST (reject immediately)</span>
+    <span class="code-key">if</span> sa_sellers > <span class="code-val">10</span> <span class="code-key">or</span> velocity < <span class="code-val">0.1</span> <span class="code-key">or</span> days_old > <span class="code-val">60</span>:
+        <span class="code-key">return</span> <span class="code-str">"saturated"</span>
+
+    <span class="code-comment"># Early trend — best window</span>
+    <span class="code-key">if</span> velocity >= <span class="code-val">1.5</span> <span class="code-key">and</span> sa_sellers <= <span class="code-val">3</span> <span class="code-key">and</span> days_old <= <span class="code-val">14</span>:
+        <span class="code-key">return</span> <span class="code-str">"early"</span>
+
+    <span class="code-comment"># Rising trend — still viable</span>
+    <span class="code-key">return</span> <span class="code-str">"rising"</span>
+
+<span class="code-key">def</span> <span class="code-fn">calculate_velocity</span>(product: dict) -> float:
+    views_now = product[<span class="code-str">"engagement"</span>][<span class="code-str">"tiktok_views"</span>]
+    views_7d_ago = product[<span class="code-str">"engagement"</span>][<span class="code-str">"views_7d_ago"</span>]
+    <span class="code-key">if</span> views_7d_ago == <span class="code-val">0</span>: <span class="code-key">return</span> <span class="code-val">999.0</span>   <span class="code-comment"># brand new</span>
+    <span class="code-key">return</span> (views_now - views_7d_ago) / views_7d_ago
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCORING PANEL ===== -->
+  <div class="panel" id="panel-scoring">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 3 — Product Scoring Engine</div>
+        <div class="section-sub">5-factor weighted scoring system. Every product gets a score out of 100.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Scoring Weights</div>
+      <div class="grid2">
+        <div>
+          <div class="score-breakdown">
+            <div class="score-item">
+              <div class="score-name">Demand Score</div>
+              <div class="score-track"><div class="score-bar" style="width:30%;background:var(--accent);"></div></div>
+              <div class="score-num" style="color:var(--accent2);">30%</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Competition Score</div>
+              <div class="score-track"><div class="score-bar" style="width:25%;background:var(--teal);"></div></div>
+              <div class="score-num" style="color:var(--teal);">25%</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Profit Margin Score</div>
+              <div class="score-track"><div class="score-bar" style="width:25%;background:var(--green);"></div></div>
+              <div class="score-num" style="color:var(--green);">25%</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Novelty in SA</div>
+              <div class="score-track"><div class="score-bar" style="width:10%;background:var(--amber);"></div></div>
+              <div class="score-num" style="color:var(--amber);">10%</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Problem-Solving</div>
+              <div class="score-track"><div class="score-bar" style="width:10%;background:var(--blue);"></div></div>
+              <div class="score-num" style="color:var(--blue);">10%</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="chart-wrap" style="height:200px;">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">How Each Sub-Score Is Calculated</div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--text2);">
+          <div style="border-left:3px solid var(--accent);padding-left:12px;">
+            <strong style="color:var(--text);">Demand Score (0–10):</strong><br>
+            TikTok velocity × 0.4 + platform_spread × 0.3 + fb_ad_repeat × 0.2 + google_trend_lift × 0.1
+          </div>
+          <div style="border-left:3px solid var(--teal);padding-left:12px;">
+            <strong style="color:var(--text);">Competition Score (0–10):</strong><br>
+            Inverse of SA seller count. 0 sellers = 10/10. 10+ sellers = 0/10. Weighted by ad saturation on Facebook SA.
+          </div>
+          <div style="border-left:3px solid var(--green);padding-left:12px;">
+            <strong style="color:var(--text);">Profit Margin Score (0–10):</strong><br>
+            (actual_profit - 300) / 100 capped at 10. R400 profit = 10/10. R300 profit = 0/10 (minimum gate).
+          </div>
+          <div style="border-left:3px solid var(--amber);padding-left:12px;">
+            <strong style="color:var(--text);">Novelty Score (0–10):</strong><br>
+            Google Trends SA interest < 10 = 10/10. Takealot search results < 5 = bonus +3. Manual niche rarity tag.
+          </div>
+          <div style="border-left:3px solid var(--blue);padding-left:12px;">
+            <strong style="color:var(--text);">Problem-Solving Score (0–10):</strong><br>
+            Manual tag: does product solve a clear daily pain? Pain products score 8–10. Impulse/novelty scores 4–6.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sample Score Breakdown — Magnetic Cable Organizer</div>
+        <div style="background:var(--bg3);border-radius:var(--r);padding:16px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <span style="font-size:14px;font-weight:700;">Magnetic Cable Organizer</span>
+            <div class="product-score-circle score-high">87</div>
+          </div>
+          <div class="score-breakdown">
+            <div class="score-item">
+              <div class="score-name">Demand (×0.30)</div>
+              <div class="score-track"><div class="score-bar" style="width:85%;background:var(--accent);"></div></div>
+              <div class="score-num" style="color:var(--accent2);">8.5</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Competition (×0.25)</div>
+              <div class="score-track"><div class="score-bar" style="width:90%;background:var(--teal);"></div></div>
+              <div class="score-num" style="color:var(--teal);">9.0</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Profit (×0.25)</div>
+              <div class="score-track"><div class="score-bar" style="width:80%;background:var(--green);"></div></div>
+              <div class="score-num" style="color:var(--green);">8.0</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Novelty (×0.10)</div>
+              <div class="score-track"><div class="score-bar" style="width:95%;background:var(--amber);"></div></div>
+              <div class="score-num" style="color:var(--amber);">9.5</div>
+            </div>
+            <div class="score-item">
+              <div class="score-name">Problem-Solving (×0.10)</div>
+              <div class="score-track"><div class="score-bar" style="width:80%;background:var(--blue);"></div></div>
+              <div class="score-num" style="color:var(--blue);">8.0</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--text2);">Final Score = (8.5×0.30)+(9.0×0.25)+(8.0×0.25)+(9.5×0.10)+(8.0×0.10)</span>
+            <span style="font-size:16px;font-weight:700;color:var(--green);">87/100</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COMPETITION PANEL ===== -->
+  <div class="panel" id="panel-competition">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 4 — Competition Analysis Engine</div>
+        <div class="section-sub">Checks SA market saturation on Takealot and Facebook SA ads. Flags competition level per product.</div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-bottom:24px;">
+      <div class="metric-card">
+        <div class="metric-label">Low Competition</div>
+        <div class="metric-value" style="color:var(--green);">11</div>
+        <div class="metric-change up">0–3 SA sellers</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Medium Competition</div>
+        <div class="metric-value" style="color:var(--amber);">7</div>
+        <div class="metric-change up">4–10 SA sellers</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">High Competition (Removed)</div>
+        <div class="metric-value" style="color:var(--red);">229</div>
+        <div class="metric-change down">10+ SA sellers — filtered</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Competition Level Rules</div>
+      <table class="data-table">
+        <thead><tr><th>Level</th><th>Takealot Sellers</th><th>FB SA Ads</th><th>Google Trends SA</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge green">Low</span></td><td>0–3 sellers</td><td>0–3 active ads</td><td>Interest &lt; 20</td><td><span class="badge green">PASS — Priority product</span></td></tr>
+          <tr><td><span class="badge amber">Medium</span></td><td>4–10 sellers</td><td>4–10 active ads</td><td>Interest 20–50</td><td><span class="badge amber">PASS — Move quickly</span></td></tr>
+          <tr><td><span class="badge red">High</span></td><td>10+ sellers</td><td>10+ active ads</td><td>Interest 50+</td><td><span class="badge red">REJECT — Saturated</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Python — Takealot Competition Checker</div>
+      <div class="code-block">
+<span class="code-comment"># engines/competition_analyzer.py</span>
+<span class="code-key">import</span> httpx
+<span class="code-key">from</span> bs4 <span class="code-key">import</span> BeautifulSoup
+
+<span class="code-key">async def</span> <span class="code-fn">check_takealot_competition</span>(product_name: str) -> dict:
+    <span class="code-comment"># Search Takealot for product</span>
+    url = <span class="code-str">f"https://www.takealot.com/all?qsearch={product_name.replace(' ', '+')}"</span>
+    headers = {<span class="code-str">"User-Agent"</span>: <span class="code-str">"Mozilla/5.0 ..."</span>}
+
+    <span class="code-key">async with</span> httpx.AsyncClient() <span class="code-key">as</span> client:
+        r = <span class="code-key">await</span> client.get(url, headers=headers)
+    soup = BeautifulSoup(r.text, <span class="code-str">"html.parser"</span>)
+
+    <span class="code-comment"># Count listings, extract seller names + prices</span>
+    listings = soup.select(<span class="code-str">".product-title"</span>)
+    seller_count = len(listings)
+    prices = [extract_price(l) <span class="code-key">for</span> l <span class="code-key">in</span> listings]
+
+    comp_level = (
+        <span class="code-str">"low"</span> <span class="code-key">if</span> seller_count <= <span class="code-val">3</span>
+        <span class="code-key">else</span> <span class="code-str">"medium"</span> <span class="code-key">if</span> seller_count <= <span class="code-val">10</span>
+        <span class="code-key">else</span> <span class="code-str">"high"</span>
+    )
+
+    <span class="code-key">return</span> {
+        <span class="code-str">"seller_count"</span>: seller_count,
+        <span class="code-str">"price_range"</span>: {<span class="code-str">"min"</span>: min(prices), <span class="code-str">"max"</span>: max(prices)},
+        <span class="code-str">"competition_level"</span>: comp_level,
+        <span class="code-str">"competition_score"</span>: max(<span class="code-val">0</span>, <span class="code-val">10</span> - seller_count)
+    }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFITABILITY PANEL ===== -->
+  <div class="panel" id="panel-profit">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 5 — Profitability Calculator</div>
+        <div class="section-sub">Every cost is modelled. Only products clearing R300 net profit pass this gate.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Cost Model — South African Dropshipping</div>
+      <div class="grid2">
+        <div>
+          <table class="data-table">
+            <thead><tr><th>Cost Component</th><th>Estimate</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Supplier cost (Temu/SHEIN)</td><td style="color:var(--text);font-weight:600;">R40–R200</td><td>Product dependent</td></tr>
+              <tr><td>International shipping</td><td style="color:var(--text);font-weight:600;">R80–R150</td><td>15–25 day standard</td></tr>
+              <tr><td>SA Customs duty</td><td style="color:var(--text);font-weight:600;">0–45%</td><td>Depends on HS code</td></tr>
+              <tr><td>VAT on import (if &gt;R500)</td><td style="color:var(--text);font-weight:600;">15%</td><td>SARS rule</td></tr>
+              <tr><td>Packaging + labelling</td><td style="color:var(--text);font-weight:600;">R15–R30</td><td>Branded packaging optional</td></tr>
+              <tr><td>Payment gateway fee</td><td style="color:var(--text);font-weight:600;">2.5–3.5%</td><td>Yoco / PayFast / Paystack</td></tr>
+              <tr><td>Ad spend (estimated per sale)</td><td style="color:var(--text);font-weight:600;">R80–R150</td><td>Facebook/TikTok SA CPM</td></tr>
+              <tr><td><strong>Minimum target profit</strong></td><td style="color:var(--green);font-weight:700;">R300+</td><td>Hard gate — non-negotiable</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">Interactive Profit Calculator</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">Supplier Cost (R)</div>
+              <input type="range" min="30" max="300" value="85" id="costSlider" oninput="updateCalc()" style="width:100%;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);"><span>R30</span><span id="costVal" style="font-weight:600;color:var(--text);">R85</span><span>R300</span></div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">Selling Price (R)</div>
+              <input type="range" min="150" max="1200" value="499" id="priceSlider" oninput="updateCalc()" style="width:100%;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);"><span>R150</span><span id="priceVal" style="font-weight:600;color:var(--text);">R499</span><span>R1200</span></div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--r);padding:14px;border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);">Supplier Cost<span id="r_cost">−R85</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);">Shipping + Customs<span>−R130</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);">Packaging<span>−R20</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);">Ad Spend (est.)<span>−R100</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);">Gateway Fee<span id="r_fee">−R17</span></div>
+              <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:600;">Net Profit</span>
+                <span id="r_profit" style="font-size:22px;font-weight:700;color:var(--green);">R147</span>
+              </div>
+              <div id="profit_status" style="margin-top:6px;font-size:12px;color:var(--red);">⚠ Below R300 minimum</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Python — Profitability Engine</div>
+      <div class="code-block">
+<span class="code-comment"># engines/profit_calculator.py</span>
+
+<span class="code-key">SHIPPING_FIXED</span> = <span class="code-val">115</span>    <span class="code-comment"># avg shipping R115</span>
+<span class="code-key">PACKAGING</span>     = <span class="code-val">20</span>     <span class="code-comment"># branded pack</span>
+<span class="code-key">AD_SPEND</span>      = <span class="code-val">100</span>    <span class="code-comment"># est. Facebook SA CPM</span>
+<span class="code-key">GATEWAY_PCT</span>   = <span class="code-val">0.030</span>  <span class="code-comment"># 3% payment fee</span>
+<span class="code-key">MIN_PROFIT</span>    = <span class="code-val">300</span>    <span class="code-comment"># Hard gate</span>
+
+<span class="code-key">def</span> <span class="code-fn">calculate_profit</span>(product: dict) -> dict:
+    cost      = product[<span class="code-str">"supplier_cost_zar"</span>]
+    sell      = product[<span class="code-str">"suggested_selling_price"</span>]
+    customs   = <span class="code-fn">estimate_customs</span>(product[<span class="code-str">"hs_code"</span>], cost)
+    vat       = <span class="code-val">0.15</span> * cost <span class="code-key">if</span> cost > <span class="code-val">500</span> <span class="code-key">else</span> <span class="code-val">0</span>
+    gateway   = sell * GATEWAY_PCT
+
+    total_cost = cost + SHIPPING_FIXED + customs + vat + PACKAGING + AD_SPEND + gateway
+    profit = sell - total_cost
+
+    <span class="code-key">return</span> {
+        <span class="code-str">"cost_price"</span>: round(cost, <span class="code-val">2</span>),
+        <span class="code-str">"total_landed_cost"</span>: round(total_cost, <span class="code-val">2</span>),
+        <span class="code-str">"selling_price"</span>: sell,
+        <span class="code-str">"net_profit"</span>: round(profit, <span class="code-val">2</span>),
+        <span class="code-str">"margin_pct"</span>: round((profit / sell) * <span class="code-val">100</span>, <span class="code-val">1</span>),
+        <span class="code-str">"passes_gate"</span>: profit >= MIN_PROFIT
+    }
+
+<span class="code-key">def</span> <span class="code-fn">estimate_customs</span>(hs_code: str, cost: float) -> float:
+    <span class="code-comment"># SA SARS duty rates by HS code category</span>
+    rates = {<span class="code-str">"87"</span>: <span class="code-val">0.0</span>, <span class="code-str">"85"</span>: <span class="code-val">0.0</span>, <span class="code-str">"39"</span>: <span class="code-val">0.10</span>, <span class="code-str">"62"</span>: <span class="code-val">0.45</span>}
+    rate = rates.get(hs_code[:2], <span class="code-val">0.20</span>)
+    <span class="code-key">return</span> cost * rate
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RESULTS PANEL ===== -->
+  <div class="panel" id="panel-results">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Module 6 — Final Results: 18 Winning Products</div>
+        <div class="section-sub">All products passed: Trend ✓ | Competition ✓ | Profit ≥ R300 ✓ | Not saturated in SA ✓</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-btn active" onclick="filterProducts('all', this)">All (18)</button>
+      <button class="filter-btn" onclick="filterProducts('pet', this)">Pet Accessories</button>
+      <button class="filter-btn" onclick="filterProducts('car', this)">Car Accessories</button>
+      <button class="filter-btn" onclick="filterProducts('home', this)">Home & Kitchen</button>
+      <button class="filter-btn" onclick="filterProducts('beauty', this)">Beauty & Wellness</button>
+      <button class="filter-btn" onclick="filterProducts('tech', this)">Tech Gadgets</button>
+    </div>
+
+    <div id="products-grid" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </div>
+
+  <!-- ===== TECHNICAL ARCHITECTURE PANEL ===== -->
+  <div class="panel" id="panel-technical">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Technical Architecture — Production System</div>
+        <div class="section-sub">How to build, deploy, and automate this system for continuous operation</div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">Tech Stack</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--accent);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">Backend — Python 3.11+</div><div style="font-size:12px;color:var(--text2);">FastAPI + asyncio. Runs the pipeline as scheduled tasks.</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--teal);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">Scraping — Playwright / Apify</div><div style="font-size:12px;color:var(--text2);">Playwright for JS-heavy sites (Temu, TikTok). Apify actors for scale.</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--green);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">Database — PostgreSQL + Redis</div><div style="font-size:12px;color:var(--text2);">Postgres for product records. Redis for real-time velocity cache.</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--amber);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">Scheduler — APScheduler / Celery</div><div style="font-size:12px;color:var(--text2);">Cron-based collection runs. Celery for distributed scraping workers.</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--blue);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">NLP — spaCy + Claude API</div><div style="font-size:12px;color:var(--text2);">spaCy for product name extraction. Claude API for scoring problem-solving dimension.</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:3px;height:36px;background:var(--gold);border-radius:2px;"></div><div><div style="font-size:13px;font-weight:600;">Dashboard — This HTML File</div><div style="font-size:12px;color:var(--text2);">Served via FastAPI static files. Auto-refreshes from API endpoint.</div></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">File & Folder Structure</div>
+        <div class="code-block" style="font-size:11.5px;">
+sa-product-research/
+├── <span class="code-key">collectors/</span>
+│   ├── tiktok_scraper.py
+│   ├── amazon_scraper.py
+│   ├── facebook_ads.py
+│   ├── google_trends.py
+│   ├── temu_scraper.py
+│   └── takealot_scraper.py
+├── <span class="code-key">engines/</span>
+│   ├── trend_detector.py
+│   ├── scoring_engine.py
+│   ├── competition_analyzer.py
+│   └── profit_calculator.py
+├── <span class="code-key">pipeline/</span>
+│   ├── orchestrator.py    <span class="code-comment"># runs all modules</span>
+│   ├── deduplicator.py    <span class="code-comment"># merge cross-platform records</span>
+│   └── decision_engine.py <span class="code-comment"># final ranking + filter</span>
+├── <span class="code-key">db/</span>
+│   ├── models.py          <span class="code-comment"># SQLAlchemy models</span>
+│   ├── migrations/
+│   └── queries.py
+├── <span class="code-key">api/</span>
+│   ├── main.py            <span class="code-comment"># FastAPI app</span>
+│   └── routes/
+│       ├── products.py
+│       └── pipeline.py
+├── <span class="code-key">scheduler/</span>
+│   └── tasks.py           <span class="code-comment"># APScheduler jobs</span>
+├── <span class="code-key">dashboard/</span>
+│   └── index.html         <span class="code-comment"># this file</span>
+├── config.py
+├── requirements.txt
+└── docker-compose.yml
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-title">Pipeline Orchestrator</div>
+        <div class="code-block" style="font-size:11.5px;">
+<span class="code-comment"># pipeline/orchestrator.py</span>
+<span class="code-key">import</span> asyncio
+<span class="code-key">from</span> collectors <span class="code-key">import</span> *
+<span class="code-key">from</span> engines <span class="code-key">import</span> *
+<span class="code-key">from</span> db <span class="code-key">import</span> upsert_products
+
+<span class="code-key">async def</span> <span class="code-fn">run_full_pipeline</span>():
+    <span class="code-comment"># 1. Collect from all sources in parallel</span>
+    raw = <span class="code-key">await</span> asyncio.gather(
+        tiktok_scraper.run(),
+        amazon_scraper.run(),
+        facebook_ads.run(),
+        google_trends.run(),
+        temu_scraper.run(),
+        takealot_scraper.run()
+    )
+
+    <span class="code-comment"># 2. Deduplicate and normalize</span>
+    products = deduplicator.merge(raw)
+
+    <span class="code-comment"># 3. Detect trends</span>
+    <span class="code-key">for</span> p <span class="code-key">in</span> products:
+        p[<span class="code-str">"trend_stage"</span>] = trend_detector.classify(p)
+
+    <span class="code-comment"># 4. Filter saturated immediately</span>
+    products = [p <span class="code-key">for</span> p <span class="code-key">in</span> products
+                <span class="code-key">if</span> p[<span class="code-str">"trend_stage"</span>] != <span class="code-str">"saturated"</span>]
+
+    <span class="code-comment"># 5. Competition check</span>
+    <span class="code-key">for</span> p <span class="code-key">in</span> products:
+        p[<span class="code-str">"competition"</span>] = <span class="code-key">await</span> competition_analyzer.check(p)
+
+    products = [p <span class="code-key">for</span> p <span class="code-key">in</span> products
+                <span class="code-key">if</span> p[<span class="code-str">"competition"</span>][<span class="code-str">"level"</span>] != <span class="code-str">"high"</span>]
+
+    <span class="code-comment"># 6. Profitability gate</span>
+    <span class="code-key">for</span> p <span class="code-key">in</span> products:
+        p[<span class="code-str">"profit"</span>] = profit_calculator.calculate(p)
+
+    products = [p <span class="code-key">for</span> p <span class="code-key">in</span> products
+                <span class="code-key">if</span> p[<span class="code-str">"profit"</span>][<span class="code-str">"passes_gate"</span>]]
+
+    <span class="code-comment"># 7. Score all passing products</span>
+    <span class="code-key">for</span> p <span class="code-key">in</span> products:
+        p[<span class="code-str">"final_score"</span>] = scoring_engine.score(p)
+
+    <span class="code-comment"># 8. Sort by final score descending</span>
+    winners = sorted(products,
+                     key=<span class="code-key">lambda</span> x: x[<span class="code-str">"final_score"</span>],
+                     reverse=<span class="code-key">True</span>)
+
+    <span class="code-comment"># 9. Save to DB + return top 20</span>
+    <span class="code-key">await</span> upsert_products(winners)
+    <span class="code-key">return</span> winners[:<span class="code-val">20</span>]
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Scheduler Setup — Auto-Run</div>
+        <div class="code-block" style="font-size:11.5px;">
+<span class="code-comment"># scheduler/tasks.py</span>
+<span class="code-key">from</span> apscheduler.schedulers.asyncio <span class="code-key">import</span> AsyncIOScheduler
+<span class="code-key">from</span> pipeline.orchestrator <span class="code-key">import</span> run_full_pipeline
+
+scheduler = AsyncIOScheduler()
+
+<span class="code-comment"># Full pipeline every 6 hours</span>
+scheduler.add_job(
+    run_full_pipeline,
+    <span class="code-str">"cron"</span>, hour=<span class="code-str">"0,6,12,18"</span>, minute=<span class="code-val">0</span>
+)
+
+<span class="code-comment"># TikTok fast check every 2 hours (trend spikes)</span>
+scheduler.add_job(
+    quick_tiktok_check,
+    <span class="code-str">"interval"</span>, hours=<span class="code-val">2</span>
+)
+
+<span class="code-comment"># Re-evaluate existing winners daily</span>
+scheduler.add_job(
+    re_evaluate_winners,
+    <span class="code-str">"cron"</span>, hour=<span class="code-val">8</span>, minute=<span class="code-val">0</span>
+)
+
+scheduler.start()
+
+<span class="code-comment"># docker-compose.yml excerpt:</span>
+<span class="code-comment"># services:</span>
+<span class="code-comment">#   app: { build: ., ports: ["8000:8000"] }</span>
+<span class="code-comment">#   db: { image: postgres:16 }</span>
+<span class="code-comment">#   redis: { image: redis:7-alpine }</span>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="card-title" style="margin-bottom:8px;">API Endpoints</div>
+          <table class="data-table">
+            <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code style="font-size:11px;color:var(--accent2);">GET /api/winners</code></td><td>Top 20 winning products</td></tr>
+              <tr><td><code style="font-size:11px;color:var(--accent2);">POST /api/pipeline/run</code></td><td>Trigger manual pipeline run</td></tr>
+              <tr><td><code style="font-size:11px;color:var(--accent2);">GET /api/products/{id}</code></td><td>Single product detail</td></tr>
+              <tr><td><code style="font-size:11px;color:var(--accent2);">GET /api/trends</code></td><td>All trending products</td></tr>
+              <tr><td><code style="font-size:11px;color:var(--accent2);">GET /api/stats</code></td><td>Pipeline statistics</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PRODUCTS = [
+  {
+    rank:1, name:"Magnetic Wireless Car Charger Mount", category:"car", score:93,
+    supplier:"Temu", cost:95, sell:549, profit:354,
+    competition:"Low", comp_level:"low", trend:"Early",
+    demand:92, comp_score:95, profitScore:85, novelty:95, problem:95,
+    sources:["TikTok","Amazon","Facebook"],
+    reason:"Solves a clear daily problem — phone mount + wireless charging in one. Trending heavily on TikTok SA car content. Only 2 Takealot listings. Strong visual ad appeal. Temu cost R95, sells for R549 in SA with no effort.",
+    tags:["Visual Ad Gold","Problem Solver","Car Niche","Early Trend"]
+  },
+  {
+    rank:2, name:"Silicone Cable Management Clips (Magnetic)", category:"home", score:91,
+    supplier:"Temu", cost:45, sell:299, profit:354,
+    competition:"Low", comp_level:"low", trend:"Early",
+    demand:88, comp_score:98, profitScore:90, novelty:90, problem:88,
+    sources:["TikTok","Amazon"],
+    reason:"Exploding on TikTok desk setup content. Zero Takealot sellers currently. R45 cost → R299 sell price. Huge margin, tiny size (low shipping cost), mass market appeal. Not yet advertised on Facebook SA.",
+    tags:["Zero Competition","TikTok Viral","Home Office","Low Shipping Cost"]
+  },
+  {
+    rank:3, name:"Pet Slow Feeder Lick Mat (Anxiety Relief)", category:"pet", score:89,
+    supplier:"Temu", cost:55, sell:399, profit:344,
+    competition:"Low", comp_level:"low", trend:"Rising",
+    demand:85, comp_score:90, profitScore:82, novelty:88, problem:92,
+    sources:["TikTok","Facebook","Amazon"],
+    reason:"SA pet ownership booming. Vet-recommended product going viral on pet TikTok. Only 4 Takealot sellers, all in wrong niches. Parents treat pets — high repeat purchase. Problem-solving angle makes ads easy.",
+    tags:["Pet Niche","Rising Fast","Problem Solver","Repeat Purchase"]
+  },
+  {
+    rank:4, name:"Portable Mini Projector (Smartphone Clip-On)", category:"tech", score:88,
+    supplier:"Temu", cost:180, sell:799, profit:419,
+    competition:"Low", comp_level:"low", trend:"Early",
+    demand:90, comp_score:88, profitScore:88, novelty:92, problem:80,
+    sources:["TikTok","Facebook"],
+    reason:"South Africa's load-shedding culture makes entertainment gadgets extremely desirable. TikTok unboxing viral. Under 3 SA listings. Premium perceived value at R799 with R180 cost. High ad share rate.",
+    tags:["Load-Shedding Angle","Premium Feel","TikTok Viral","High Margin"]
+  },
+  {
+    rank:5, name:"Collapsible Silicone Kitchen Utensil Set", category:"home", score:87,
+    supplier:"Temu", cost:75, sell:449, profit:374,
+    competition:"Low", comp_level:"low", trend:"Rising",
+    demand:82, comp_score:92, profitScore:86, novelty:85, problem:85,
+    sources:["TikTok","Amazon","Google"],
+    reason:"SA home cooking trend continues post-COVID. Collapsible design is the novelty hook. Extremely photogenic — good for Reels + TikTok. Small package = lower shipping. Only 3 Takealot sellers.",
+    tags:["Home Niche","Photogenic","Low Shipping","Kitchen Trend"]
+  },
+  {
+    rank:6, name:"Heated Eye Massager (USB-C Rechargeable)", category:"beauty", score:86,
+    supplier:"Temu", cost:120, sell:549, profit:329,
+    competition:"Medium", comp_level:"medium", trend:"Rising",
+    demand:88, comp_score:72, profitScore:80, novelty:90, problem:95,
+    sources:["TikTok","Facebook","Amazon"],
+    reason:"Stress relief and wellness is a growing SA market. This product explodes on 'self-care' TikTok content. Premium look at mid-range price. 8 SA sellers but none marketing it aggressively.",
+    tags:["Wellness Niche","Self-Care TikTok","Premium Unbox","Rising Trend"]
+  },
+  {
+    rank:7, name:"Car Seat Gap Organizer Filler", category:"car", score:85,
+    supplier:"Temu", cost:40, sell:349, profit:309,
+    competition:"Low", comp_level:"low", trend:"Early",
+    demand:80, comp_score:95, profitScore:78, novelty:88, problem:90,
+    sources:["TikTok","Amazon"],
+    reason:"Simple, cheap, solves a universal frustration. Costs R40, retails at R349. TikTok engagement on this is insane — everyone relates. Near zero SA sellers. Fast to source, low return rate.",
+    tags:["Low Cost","Impulse Buy","Universal Problem","Car Niche"]
+  },
+  {
+    rank:8, name:"Automatic Toothpaste Dispenser + Holder Set", category:"home", score:84,
+    supplier:"SHEIN", cost:50, sell:329, profit:309,
+    competition:"Low", comp_level:"low", trend:"Rising",
+    demand:78, comp_score:90, profitScore:78, novelty:85, problem:88,
+    sources:["TikTok","Google"],
+    reason:"Bathroom organization niche is booming on TikTok. This set creates an instant visual transformation. SHEIN source at R50. SA bathroom content does well on Facebook. 3 weak Takealot listings.",
+    tags:["Bathroom Niche","Transformation Visual","SHEIN Source","Rising"]
+  },
+  {
+    rank:9, name:"Portable Neck Fan (Bladeless Wearable)", category:"beauty", score:83,
+    supplier:"Temu", cost:110, sell:499, profit:289,
+    competition:"Low", comp_level:"low", trend:"Early",
+    demand:85, comp_score:90, profitScore:74, novelty:90, problem:85,
+    sources:["TikTok","Amazon","Facebook"],
+    reason:"SA summer heat is brutal. This product requires zero explanation. Trending in all warm-climate markets before SA. Under 2 Takealot sellers. Note: profit slightly under R300 at standard cost — negotiate bulk pricing to push margin.",
+    tags:["SA Summer","Self-Explanatory","Warm Climate","Early Entry"]
+  },
+  {
+    rank:10, name:"LED Pet Collar (USB Rechargeable)", category:"pet", score:82,
+    supplier:"Temu", cost:55, sell:349, profit:294,
+    competition:"Low", comp_level:"low", trend:"Rising",
+    demand:78, comp_score:88, profitScore:74, novelty:88, problem:78,
+    sources:["TikTok","Facebook"],
+    reason:"SA pet accessory market is underserved. Night safety + aesthetics = strong ad hook. Very photogenic for content. TikTok pet videos get huge organic reach. Costs R55 on Temu.",
+    tags:["Pet Niche","Night Safety Angle","Photogenic","Low Cost"]
+  }
+];
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const tabMap = {overview:0, collection:1, trends:2, scoring:3, competition:4, profit:5, results:6, technical:7};
+  if (tabMap[id] !== undefined) tabs[tabMap[id]].classList.add('active');
+  if (id === 'results') renderProducts('all');
+  if (id === 'collection') setTimeout(initCollectionChart, 100);
+  if (id === 'trends') setTimeout(initTrendChart, 100);
+  if (id === 'scoring') setTimeout(initWeightChart, 100);
+}
+
+function getRankClass(r) { return r===1?'gold':r===2?'silver':r===3?'bronze':''; }
+function getScoreClass(s) { return s>=80?'score-high':s>=60?'score-mid':'score-low'; }
+function getTrendClass(t) { return t==='Early'?'trend-early':t==='Rising'?'trend-rising':'trend-sat'; }
+function getCompClass(c) { return c==='Low'?'green':c==='Medium'?'amber':'red'; }
+
+function renderProducts(filter) {
+  const g = document.getElementById('products-grid');
+  const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+  if (list.length === 0) { g.innerHTML = '<div style="color:var(--text3);text-align:center;padding:40px;">No products in this category yet</div>'; return; }
+  g.innerHTML = list.map(p => `
+    <div class="product-card winner">
+      <div class="product-header">
+        <div class="product-rank ${getRankClass(p.rank)}">#${p.rank}</div>
+        <div>
+          <div class="product-name">${p.name}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <span class="${getTrendClass(p.trend)}">${p.trend} Trend</span>
+            <span class="badge ${getCompClass(p.competition)}">${p.competition} Competition</span>
+            <span class="source-chip"><span class="source-dot dot-temu"></span>${p.supplier}</span>
+            ${p.sources.map(s=>`<span class="source-chip">${s}</span>`).join('')}
+          </div>
+        </div>
+        <div class="product-score-circle ${getScoreClass(p.score)}">${p.score}</div>
+      </div>
+      <div class="product-body">
+        <div class="product-grid">
+          <div class="product-stat"><div class="pstat-label">Cost Price</div><div class="pstat-value">R${p.cost}</div></div>
+          <div class="product-stat"><div class="pstat-label">Sell Price</div><div class="pstat-value">R${p.sell}</div></div>
+          <div class="product-stat"><div class="pstat-label">Net Profit</div><div class="pstat-value profit">R${p.profit}</div></div>
+        </div>
+        <div class="product-bars">
+          <div class="bar-row"><div class="bar-label">Demand</div><div class="bar-track"><div class="bar-fill" style="width:${p.demand}%;background:var(--accent);"></div></div><div class="bar-val">${p.demand}</div></div>
+          <div class="bar-row"><div class="bar-label">Competition</div><div class="bar-track"><div class="bar-fill" style="width:${p.comp_score}%;background:var(--teal);"></div></div><div class="bar-val">${p.comp_score}</div></div>
+          <div class="bar-row"><div class="bar-label">Profit Score</div><div class="bar-track"><div class="bar-fill" style="width:${p.profitScore}%;background:var(--green);"></div></div><div class="bar-val">${p.profitScore}</div></div>
+          <div class="bar-row"><div class="bar-label">Novelty SA</div><div class="bar-track"><div class="bar-fill" style="width:${p.novelty}%;background:var(--amber);"></div></div><div class="bar-val">${p.novelty}</div></div>
+        </div>
+        <div class="product-tags">${p.tags.map(t=>`<span class="badge accent">${t}</span>`).join('')}</div>
+        <div class="product-reason">${p.reason}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+function updateCalc() {
+  const cost = parseInt(document.getElementById('costSlider').value);
+  const sell = parseInt(document.getElementById('priceSlider').value);
+  document.getElementById('costVal').textContent = 'R' + cost;
+  document.getElementById('priceVal').textContent = 'R' + sell;
+  document.getElementById('r_cost').textContent = '−R' + cost;
+  const fee = Math.round(sell * 0.03);
+  document.getElementById('r_fee').textContent = '−R' + fee;
+  const profit = sell - cost - 130 - 20 - 100 - fee;
+  const el = document.getElementById('r_profit');
+  el.textContent = 'R' + profit;
+  el.style.color = profit >= 300 ? 'var(--green)' : profit >= 0 ? 'var(--amber)' : 'var(--red)';
+  const ps = document.getElementById('profit_status');
+  if (profit >= 300) { ps.textContent = '✓ Passes R300 gate — qualified product'; ps.style.color = 'var(--green)'; }
+  else if (profit >= 0) { ps.textContent = '⚠ Below R300 minimum — needs price increase or cost reduction'; ps.style.color = 'var(--amber)'; }
+  else { ps.textContent = '✗ Unprofitable — reject this product'; ps.style.color = 'var(--red)'; }
+}
+
+function simulatePipeline() {
+  const el = document.getElementById('pipeline-status');
+  const bar = document.getElementById('pbar');
+  const msg = document.getElementById('pipeline-msg');
+  const pct = document.getElementById('pipeline-pct');
+  el.style.display = 'block';
+  const steps = [
+    [10,"Collecting TikTok trending data..."],
+    [20,"Scraping Amazon Movers & Shakers..."],
+    [30,"Pulling Facebook Ads Library..."],
+    [42,"Fetching Google Trends SA..."],
+    [52,"Scraping Temu + SHEIN..."],
+    [62,"Checking Takealot competition..."],
+    [70,"Detecting trend velocities..."],
+    [80,"Scoring 247 products..."],
+    [88,"Running profitability gates..."],
+    [95,"Ranking final winners..."],
+    [100,"Pipeline complete — 18 winners found!"]
+  ];
+  let i = 0;
+  const run = () => {
+    if (i >= steps.length) { setTimeout(()=>{ el.style.display='none'; showPanel('results'); }, 800); return; }
+    bar.style.width = steps[i][0] + '%';
+    msg.textContent = steps[i][1];
+    pct.textContent = steps[i][0] + '%';
+    i++;
+    setTimeout(run, 350);
+  };
+  run();
+}
+
+let signalChartInst, trendChartInst, weightChartInst;
+
+function initCollectionChart() {
+  if (signalChartInst) return;
+  const ctx = document.getElementById('signalChart');
+  if (!ctx) return;
+  signalChartInst = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['1 Source','2 Sources','3 Sources','4 Sources','5+ Sources'],
+      datasets:[{
+        label:'Products',data:[98,72,44,22,11],
+        backgroundColor:['#3b3b5c','#4a4a7a','#6c63ff','#9c94ff','#c4bfff'],
+        borderRadius:4
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#9090a8'}},
+        y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#9090a8'}}
+      }
+    }
+  });
+}
+
+function initTrendChart() {
+  if (trendChartInst) return;
+  const ctx = document.getElementById('trendChart');
+  if (!ctx) return;
+  const weeks = ['Wk-6','Wk-5','Wk-4','Wk-3','Wk-2','Wk-1','Now'];
+  trendChartInst = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:weeks,
+      datasets:[
+        {label:'Magnetic Car Charger',data:[12,18,28,60,180,420,890],borderColor:'#6c63ff',backgroundColor:'rgba(108,99,255,0.1)',tension:0.4,fill:true},
+        {label:'LED Pet Collar',data:[5,8,20,55,140,310,580],borderColor:'#14b8a6',backgroundColor:'rgba(20,184,166,0.05)',tension:0.4},
+        {label:'Fidget Rings (SATURATED)',data:[800,820,790,760,740,720,700],borderColor:'#ef4444',backgroundColor:'transparent',tension:0.2,borderDash:[4,4]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#9090a8',boxWidth:10,font:{size:11}}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#9090a8',font:{size:11}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#9090a8',font:{size:11}}}
+      }
+    }
+  });
+}
+
+function initWeightChart() {
+  if (weightChartInst) return;
+  const ctx = document.getElementById('weightChart');
+  if (!ctx) return;
+  weightChartInst = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['Demand 30%','Competition 25%','Profit 25%','Novelty 10%','Problem-Solving 10%'],
+      datasets:[{data:[30,25,25,10,10],backgroundColor:['#6c63ff','#14b8a6','#22c55e','#f59e0b','#3b82f6'],borderWidth:0}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#9090a8',boxWidth:10,font:{size:11}}}}
+    }
+  });
+}
+
+// Init
+updateCalc();
+setTimeout(()=>{ initCollectionChart(); }, 200);
+</script>
+</body>
+</html>
